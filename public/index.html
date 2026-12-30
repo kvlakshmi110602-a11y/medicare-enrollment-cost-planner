@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Medicare Enrollment Cost Planner — Demo</title>
+<style>
+  body{font-family:system-ui,Arial,sans-serif;margin:0;background:#faf7f2;color:#1a1a1a}
+  header{background:#111;color:#fff;padding:24px} header h1{margin:0;font-size:28px}
+  header p{color:#f3c1c1;margin:6px 0 0}
+  main{max-width:960px;margin:0 auto;padding:20px}
+  form{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;background:#fff;
+       border:1px solid #ddd;border-radius:12px;padding:18px}
+  label{font-size:14px;font-weight:600;display:flex;flex-direction:column;gap:6px}
+  input{padding:10px;border:1px solid #999;border-radius:8px;font-size:16px}
+  input:focus,button:focus{outline:3px solid #c8102e;outline-offset:2px}
+  button{background:#c8102e;color:#fff;border:0;border-radius:8px;padding:12px 18px;
+         font-size:16px;font-weight:700;cursor:pointer;align-self:end}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:18px}
+  .card{background:#fff;border:2px solid #ddd;border-radius:12px;padding:16px}
+  .card.best{border-color:#c8102e}
+  .total{font-size:30px;font-weight:800}
+  .warn{background:#fff3f3;border-left:5px solid #c8102e;padding:12px 16px;margin-top:16px}
+  .note{color:#555;font-size:14px;margin-top:16px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Medicare Enrollment Cost Planner</h1>
+  <p>Demo interface with sample data only — illustrative figures, not CMS amounts or benefits advice.</p>
+</header>
+<main>
+  <form id="plan" aria-label="Medicare plan inputs">
+    <label>Months from 65th birthday month (− = before)
+      <input name="monthsFrom65" type="number" value="0" min="-24" max="120"></label>
+    <label>Months delayed Part B (no creditable cover)
+      <input name="monthsDelayedPartB" type="number" value="0" min="0" max="240"></label>
+    <label>Months delayed Part D
+      <input name="monthsDelayedPartD" type="number" value="0" min="0" max="240"></label>
+    <label>Annual income ($) — sample IRMAA tier
+      <input name="annualIncome" type="number" value="85000" min="0" step="1000"></label>
+    <label>Primary-care visits / year
+      <input name="primaryVisits" type="number" value="4" min="0"></label>
+    <label>Specialist visits / year
+      <input name="specialistVisits" type="number" value="6" min="0"></label>
+    <label>Outpatient approved cost / year ($)
+      <input name="outpatientCost" type="number" value="3000" min="0" step="100"></label>
+    <label>Hospital stays / year
+      <input name="hospitalStays" type="number" value="0" min="0"></label>
+    <label>Hospital days / year
+      <input name="hospitalDays" type="number" value="0" min="0"></label>
+    <label>Prescription cost / month ($)
+      <input name="monthlyDrugCost" type="number" value="220" min="0"></label>
+    <button type="submit">Compare options</button>
+  </form>
+
+  <section aria-live="polite" id="results"></section>
+  <p class="note">Try this: set “Months delayed Part B” to 24 and “Months delayed Part D” to 24,
+     then compare again — the permanent late penalties raise every option and the lifetime
+     penalty total appears below the cards.</p>
+</main>
+<script>
+const fmt = (n) => "$" + n.toLocaleString(undefined, {maximumFractionDigits: 0});
+async function run(ev) {
+  if (ev) ev.preventDefault();
+  const data = Object.fromEntries(new FormData(document.getElementById("plan")).entries());
+  for (const k in data) data[k] = Number(data[k]);
+  const res = await fetch("/api/analyze", {method: "POST",
+    headers: {"Content-Type": "application/json"}, body: JSON.stringify(data)});
+  const out = document.getElementById("results");
+  if (!res.ok) { const e = await res.json();
+    out.innerHTML = '<div class="warn" role="alert">Please check: ' +
+      Object.entries(e.fields || {}).map(([k, v]) => k + " — " + v).join("; ") + "</div>"; return; }
+  const {analysis: a, sensitivity: s} = await res.json();
+  out.innerHTML =
+    '<h2>' + a.window.label + '</h2><p>' + a.window.detail + '</p>' +
+    '<div class="cards">' + a.options.map((o, i) =>
+      '<article class="card' + (i === 0 ? " best" : "") + '"><h3>' + o.name + (i === 0 ? " ★ lowest total" : "") +
+      '</h3><div class="total">' + fmt(o.annualTotal) + '<span style="font-size:14px"> / year</span></div>' +
+      '<p>Premium: ' + fmt(o.monthlyPremium) + '/mo<br>Medical cost sharing: ' +
+      fmt(o.medicalCostSharingCents / 100) + '<br>Prescriptions: ' + fmt(o.drugCostCents / 100) +
+      '</p><p>' + o.worstCaseNote + '</p></article>').join("") + "</div>" +
+    (a.warnings.length ? '<div class="warn"><strong>Watch out</strong><ul>' +
+      a.warnings.map((w) => "<li>" + w + "</li>").join("") + "</ul></div>" : "") +
+    '<p>Lifetime late-penalty cost over ' + a.plan.yearsOnMedicare + ' years: <strong>' +
+      fmt(a.penalties.lifetime) + '</strong>. Delaying one more year would add about <strong>' +
+      fmt(s.delayOneMoreYear.extraLifetimePenalty) + '</strong> in lifetime penalties.</p>' +
+    '<p class="note">' + a.disclaimer + "</p>";
+}
+document.getElementById("plan").addEventListener("submit", run);
+run();
+</script>
+</body>
+</html>

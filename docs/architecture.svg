@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="300" viewBox="0 0 920 300" role="img" aria-label="Architecture diagram">
+  <rect width="920" height="300" fill="#faf7f2"/>
+  <text x="30" y="40" font-family="Arial" font-size="22" font-weight="bold" fill="#111">Medicare Enrollment Cost Planner — Architecture</text>
+  <g font-family="Arial" font-size="14" fill="#111">
+    <rect x="30" y="90" width="190" height="90" rx="10" fill="#fff" stroke="#c8102e" stroke-width="2"/>
+    <text x="48" y="125" font-weight="bold">Demo UI</text>
+    <text x="48" y="148">public/index.html</text>
+    <text x="48" y="168">accessible form</text>
+    <rect x="275" y="90" width="190" height="90" rx="10" fill="#fff" stroke="#111" stroke-width="2"/>
+    <text x="293" y="125" font-weight="bold">Node.js REST API</text>
+    <text x="293" y="148">server/server.js</text>
+    <text x="293" y="168">/api/analyze</text>
+    <rect x="520" y="90" width="190" height="90" rx="10" fill="#fff" stroke="#111" stroke-width="2"/>
+    <text x="538" y="125" font-weight="bold">Cost engine</text>
+    <text x="538" y="148">lib/medicare.js</text>
+    <text x="538" y="168">penalties · IRMAA</text>
+    <rect x="30" y="215" width="190" height="60" rx="10" fill="#fff" stroke="#999"/>
+    <text x="48" y="242" font-weight="bold">React + TypeScript</text>
+    <text x="48" y="263">src/ (source only)</text>
+    <rect x="520" y="215" width="190" height="60" rx="10" fill="#fff" stroke="#999"/>
+    <text x="538" y="242" font-weight="bold">Tests</text>
+    <text x="538" y="263">tests/medicare.test.js</text>
+    <text x="745" y="125" font-weight="bold">3 options ranked</text>
+    <text x="745" y="148">Medigap / Original</text>
+    <text x="745" y="168">/ Advantage totals</text>
+  </g>
+  <g stroke="#111" stroke-width="2" fill="none">
+    <path d="M220 135 H275"/><path d="M465 135 H520"/><path d="M710 135 H740"/>
+    <path d="M615 180 V215"/><path d="M125 215 V180"/>
+  </g>
+  <text x="30" y="295" font-family="Arial" font-size="12" fill="#555">Sample data only — illustrative figures, not CMS amounts or benefits advice.</text>
+</svg>
